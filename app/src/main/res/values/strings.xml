@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Aventuras X Chile 360°</string>
+    <string name="app_tagline">Tú eliges el destino, nosotros te ayudamos a vivir la aventura</string>
+    <string name="nav_home">Inicio</string>
+    <string name="nav_create">Crea</string>
+    <string name="nav_live">Vive</string>
+    <string name="nav_remember">Recuerda</string>
+    <string name="nav_profile">Perfil</string>
+    <string name="sign_in_google">Continuar con Google</string>
+    <string name="sign_out">Cerrar sesión</string>
+</resources>

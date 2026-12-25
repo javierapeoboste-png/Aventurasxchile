@@ -1,0 +1,147 @@
+{
+  "entities": {
+    "TravelerProfile": {
+      "title": "TravelerProfile",
+      "description": "Perfil privado del viajero, preferencias turísticas, puntos y configuración de notificaciones.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID del viajero" },
+        "displayName": { "type": "string", "description": "Nombre visible del viajero" },
+        "city": { "type": "string", "description": "Ciudad de origen" },
+        "emergencyContact": { "type": "string", "description": "Contacto de emergencia opcional" },
+        "bio": { "type": "string", "description": "Biografía breve del viajero" },
+        "photoUrl": { "type": "string", "description": "URL de foto de perfil" },
+        "avatarBase64": { "type": "string", "description": "Foto local comprimida en Base64" },
+        "preferredTourismTypes": { "type": "array", "description": "Tipos de turismo preferidos" },
+        "points": { "type": "integer", "description": "Puntos acumulados en el pasaporte digital" },
+        "level": { "type": "string", "description": "Nivel actual del viajero" },
+        "remindersEnabled": { "type": "boolean", "description": "Activar recordatorios de viaje" },
+        "offersEnabled": { "type": "boolean", "description": "Activar avisos de beneficios" },
+        "communityAlertsEnabled": { "type": "boolean", "description": "Activar alertas de comunidad" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "displayName", "points", "level", "remindersEnabled", "offersEnabled", "communityAlertsEnabled", "createdAt", "updatedAt"]
+    },
+    "TripPlan": {
+      "title": "TripPlan",
+      "description": "Itinerario turístico generado con IA o editado por el viajero con presupuesto en CLP.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "UID propietario" },
+        "destination": { "type": "string", "description": "Destino principal en Chile" },
+        "region": { "type": "string", "description": "Macrozona o región chilena" },
+        "startDate": { "type": "string", "description": "Fecha inicio" },
+        "endDate": { "type": "string", "description": "Fecha término" },
+        "daysCount": { "type": "integer", "description": "Cantidad de días" },
+        "travelersCount": { "type": "integer", "description": "Cantidad de viajeros" },
+        "budgetClp": { "type": "integer", "description": "Presupuesto en pesos chilenos" },
+        "tourismType": { "type": "string", "description": "Tipo de turismo" },
+        "preferences": { "type": "string", "description": "Gustos y preferencias" },
+        "summary": { "type": "string", "description": "Resumen del viaje" },
+        "recommendedHotels": { "type": "array", "description": "Hoteles recomendados" },
+        "recommendedRestaurants": { "type": "array", "description": "Restaurantes recomendados" },
+        "days": { "type": "array", "description": "Lista de mapas con actividades por día" },
+        "estimatedTotalTime": { "type": "string", "description": "Tiempo estimado total de recorridos" },
+        "favorite": { "type": "boolean", "description": "Marcado como favorito" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "destination", "region", "startDate", "endDate", "daysCount", "travelersCount", "budgetClp", "tourismType", "summary", "days", "favorite", "createdAt", "updatedAt"]
+    },
+    "PassportStamp": {
+      "title": "PassportStamp",
+      "description": "Sello digital e insignia desbloqueada al visitar o registrar un destino chileno.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "destinationId": { "type": "string" },
+        "destinationName": { "type": "string" },
+        "region": { "type": "string" },
+        "badgeTitle": { "type": "string" },
+        "pointsAwarded": { "type": "integer" },
+        "notes": { "type": "string" },
+        "unlockedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "destinationId", "destinationName", "region", "badgeTitle", "pointsAwarded", "unlockedAt"]
+    },
+    "TravelMemory": {
+      "title": "TravelMemory",
+      "description": "Recuerdo fotográfico guardado en el álbum personal del viajero.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "destinationName": { "type": "string" },
+        "title": { "type": "string" },
+        "caption": { "type": "string" },
+        "travelDate": { "type": "string" },
+        "imageBase64": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "destinationName", "title", "travelDate", "createdAt"]
+    },
+    "TravelNotification": {
+      "title": "TravelNotification",
+      "description": "Notificaciones, recordatorios de viaje y beneficios del sistema.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "category": { "type": "string", "enum": ["REMINDER", "ACTIVITY", "BENEFIT", "ALERT"] },
+        "readFlag": { "type": "boolean" },
+        "scheduledLabel": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "title", "message", "category", "readFlag", "createdAt"]
+    },
+    "CommunityPost": {
+      "title": "CommunityPost",
+      "description": "Publicación pública de experiencias y recomendaciones en la Comunidad de Viajeros.",
+      "type": "object",
+      "properties": {
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "destinationName": { "type": "string" },
+        "region": { "type": "string" },
+        "title": { "type": "string" },
+        "experienceText": { "type": "string" },
+        "recommendationTip": { "type": "string" },
+        "rating": { "type": "integer" },
+        "helpfulCount": { "type": "integer" },
+        "likedByUids": { "type": "array" },
+        "imageBase64": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["public"] },
+        "createdAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "FieldValue.serverTimestamp()" }
+      },
+      "required": ["authorId", "authorName", "destinationName", "region", "title", "experienceText", "rating", "helpfulCount", "likedByUids", "visibility", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/TravelerProfile" },
+      "description": "Perfil privado y preferencias del viajero autenticado."
+    },
+    "/users/{userId}/trips/{tripId}": {
+      "schema": { "$ref": "#/entities/TripPlan" },
+      "description": "Itinerarios guardados y personalizados del viajero."
+    },
+    "/users/{userId}/stamps/{stampId}": {
+      "schema": { "$ref": "#/entities/PassportStamp" },
+      "description": "Sellos digitales e insignias del pasaporte del viajero."
+    },
+    "/users/{userId}/memories/{memoryId}": {
+      "schema": { "$ref": "#/entities/TravelMemory" },
+      "description": "Álbum fotográfico de recuerdos de viaje."
+    },
+    "/users/{userId}/notifications/{notificationId}": {
+      "schema": { "$ref": "#/entities/TravelNotification" },
+      "description": "Recordatorios y avisos personalizados del viajero."
+    },
+    "/community_posts/{postId}": {
+      "schema": { "$ref": "#/entities/CommunityPost" },
+      "description": "Experiencias compartidas en la comunidad de viajeros por Chile."
+    }
+  }
+}

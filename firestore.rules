@@ -1,0 +1,229 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny everything by default
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidTravelerProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             (!('city' in data) || (data.city is string && data.city.size() <= 80)) &&
+             (!('emergencyContact' in data) || (data.emergencyContact is string && data.emergencyContact.size() <= 120)) &&
+             (!('bio' in data) || (data.bio is string && data.bio.size() <= 250)) &&
+             (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 500)) &&
+             (!('avatarBase64' in data) || (data.avatarBase64 is string && data.avatarBase64.size() <= 350000)) &&
+             (!('preferredTourismTypes' in data) || (data.preferredTourismTypes is list && data.preferredTourismTypes.size() <= 10 && (data.preferredTourismTypes.size() == 0 || data.preferredTourismTypes[0] is string))) &&
+             data.points is int && data.points >= 0 && data.points <= 1000000 &&
+             data.level is string && data.level.size() >= 1 && data.level.size() <= 60 &&
+             data.remindersEnabled is bool &&
+             data.offersEnabled is bool &&
+             data.communityAlertsEnabled is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidTripPlan(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.destination is string && data.destination.size() >= 2 && data.destination.size() <= 100 &&
+             data.region is string && data.region.size() >= 1 && data.region.size() <= 80 &&
+             data.startDate is string && data.startDate.size() >= 1 && data.startDate.size() <= 40 &&
+             data.endDate is string && data.endDate.size() >= 1 && data.endDate.size() <= 40 &&
+             data.daysCount is int && data.daysCount >= 1 && data.daysCount <= 30 &&
+             data.travelersCount is int && data.travelersCount >= 1 && data.travelersCount <= 30 &&
+             data.budgetClp is int && data.budgetClp >= 0 && data.budgetClp <= 100000000 &&
+             data.tourismType is string && data.tourismType.size() >= 1 && data.tourismType.size() <= 60 &&
+             (!('preferences' in data) || (data.preferences is string && data.preferences.size() <= 400)) &&
+             data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 1500 &&
+             (!('recommendedHotels' in data) || (data.recommendedHotels is list && data.recommendedHotels.size() <= 10 && (data.recommendedHotels.size() == 0 || data.recommendedHotels[0] is string))) &&
+             (!('recommendedRestaurants' in data) || (data.recommendedRestaurants is list && data.recommendedRestaurants.size() <= 10 && (data.recommendedRestaurants.size() == 0 || data.recommendedRestaurants[0] is string))) &&
+             data.days is list && data.days.size() <= 30 && (data.days.size() == 0 || data.days[0] is map) &&
+             (!('estimatedTotalTime' in data) || (data.estimatedTotalTime is string && data.estimatedTotalTime.size() <= 80)) &&
+             data.favorite is bool &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPassportStamp(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.destinationId is string && data.destinationId.size() >= 1 && data.destinationId.size() <= 80 &&
+             data.destinationName is string && data.destinationName.size() >= 1 && data.destinationName.size() <= 100 &&
+             data.region is string && data.region.size() >= 1 && data.region.size() <= 80 &&
+             data.badgeTitle is string && data.badgeTitle.size() >= 1 && data.badgeTitle.size() <= 80 &&
+             data.pointsAwarded is int && data.pointsAwarded >= 10 && data.pointsAwarded <= 1000 &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 300)) &&
+             data.unlockedAt is timestamp && data.unlockedAt <= request.time;
+    }
+
+    function isValidTravelMemory(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.destinationName is string && data.destinationName.size() >= 1 && data.destinationName.size() <= 100 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+             (!('caption' in data) || (data.caption is string && data.caption.size() <= 400)) &&
+             data.travelDate is string && data.travelDate.size() >= 1 && data.travelDate.size() <= 40 &&
+             (!('imageBase64' in data) || (data.imageBase64 is string && data.imageBase64.size() <= 450000)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidTravelNotification(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.message is string && data.message.size() >= 1 && data.message.size() <= 400 &&
+             data.category in ['REMINDER', 'ACTIVITY', 'BENEFIT', 'ALERT'] &&
+             data.readFlag is bool &&
+             (!('scheduledLabel' in data) || (data.scheduledLabel is string && data.scheduledLabel.size() <= 60)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidCommunityPost(data) {
+      return data.authorId is string && data.authorId.size() >= 1 && data.authorId.size() <= 128 &&
+             data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 80 &&
+             data.destinationName is string && data.destinationName.size() >= 1 && data.destinationName.size() <= 100 &&
+             data.region is string && data.region.size() >= 1 && data.region.size() <= 80 &&
+             data.title is string && data.title.size() >= 2 && data.title.size() <= 120 &&
+             data.experienceText is string && data.experienceText.size() >= 4 && data.experienceText.size() <= 1000 &&
+             (!('recommendationTip' in data) || (data.recommendationTip is string && data.recommendationTip.size() <= 300)) &&
+             data.rating is int && data.rating >= 1 && data.rating <= 5 &&
+             data.helpfulCount is int && data.helpfulCount >= 0 && data.helpfulCount <= 100000 &&
+             data.likedByUids is list && data.likedByUids.size() <= 200 && (data.likedByUids.size() == 0 || data.likedByUids[0] is string) &&
+             (!('imageBase64' in data) || (data.imageBase64 is string && data.imageBase64.size() <= 450000)) &&
+             data.visibility == 'public' &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get, list: if isOwner(userId);
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'points', 'level', 'remindersEnabled', 'offersEnabled', 'communityAlertsEnabled', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'city', 'emergencyContact', 'bio', 'photoUrl', 'avatarBase64', 'preferredTourismTypes', 'points', 'level', 'remindersEnabled', 'offersEnabled', 'communityAlertsEnabled', 'createdAt', 'updatedAt']) &&
+                       isValidTravelerProfile(incoming());
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       isValidTravelerProfile(incoming()) &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'city', 'emergencyContact', 'bio', 'photoUrl', 'avatarBase64', 'preferredTourismTypes', 'points', 'level', 'remindersEnabled', 'offersEnabled', 'communityAlertsEnabled', 'updatedAt']);
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /trips/{tripId} {
+        allow get: if isOwner(userId) && isValidId(tripId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(tripId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'destination', 'region', 'startDate', 'endDate', 'daysCount', 'travelersCount', 'budgetClp', 'tourismType', 'summary', 'days', 'favorite', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'destination', 'region', 'startDate', 'endDate', 'daysCount', 'travelersCount', 'budgetClp', 'tourismType', 'preferences', 'summary', 'recommendedHotels', 'recommendedRestaurants', 'days', 'estimatedTotalTime', 'favorite', 'createdAt', 'updatedAt']) &&
+                         isValidTripPlan(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(tripId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTripPlan(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['destination', 'region', 'startDate', 'endDate', 'daysCount', 'travelersCount', 'budgetClp', 'tourismType', 'preferences', 'summary', 'recommendedHotels', 'recommendedRestaurants', 'days', 'estimatedTotalTime', 'favorite', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(tripId);
+      }
+
+      match /stamps/{stampId} {
+        allow get: if isOwner(userId) && isValidId(stampId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(stampId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'destinationId', 'destinationName', 'region', 'badgeTitle', 'pointsAwarded', 'unlockedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'destinationId', 'destinationName', 'region', 'badgeTitle', 'pointsAwarded', 'notes', 'unlockedAt']) &&
+                         isValidPassportStamp(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(stampId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().unlockedAt == existing().unlockedAt &&
+                         isValidPassportStamp(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['notes', 'badgeTitle']);
+        allow delete: if isOwner(userId) && isValidId(stampId);
+      }
+
+      match /memories/{memoryId} {
+        allow get: if isOwner(userId) && isValidId(memoryId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(memoryId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'destinationName', 'title', 'travelDate', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'destinationName', 'title', 'caption', 'travelDate', 'imageBase64', 'createdAt']) &&
+                         isValidTravelMemory(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(memoryId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTravelMemory(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['destinationName', 'title', 'caption', 'travelDate', 'imageBase64']);
+        allow delete: if isOwner(userId) && isValidId(memoryId);
+      }
+
+      match /notifications/{notificationId} {
+        allow get: if isOwner(userId) && isValidId(notificationId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+                         isValidId(notificationId) &&
+                         incoming().userId == request.auth.uid &&
+                         incoming().keys().hasAll(['userId', 'title', 'message', 'category', 'readFlag', 'createdAt']) &&
+                         incoming().keys().hasOnly(['userId', 'title', 'message', 'category', 'readFlag', 'scheduledLabel', 'createdAt']) &&
+                         isValidTravelNotification(incoming());
+        allow update: if isOwner(userId) &&
+                         isValidId(notificationId) &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         isValidTravelNotification(incoming()) &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['readFlag']);
+        allow delete: if isOwner(userId) && isValidId(notificationId);
+      }
+    }
+
+    match /community_posts/{postId} {
+      allow get: if isSignedIn() && isValidId(postId) && existing().visibility == 'public';
+      allow list: if isSignedIn() && existing().visibility == 'public';
+      allow create: if isSignedIn() &&
+                       isValidId(postId) &&
+                       incoming().authorId == request.auth.uid &&
+                       incoming().keys().hasAll(['authorId', 'authorName', 'destinationName', 'region', 'title', 'experienceText', 'rating', 'helpfulCount', 'likedByUids', 'visibility', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['authorId', 'authorName', 'destinationName', 'region', 'title', 'experienceText', 'recommendationTip', 'rating', 'helpfulCount', 'likedByUids', 'imageBase64', 'visibility', 'createdAt', 'updatedAt']) &&
+                       isValidCommunityPost(incoming());
+      allow update: if isSignedIn() &&
+                       isValidId(postId) &&
+                       incoming().authorId == existing().authorId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().visibility == existing().visibility &&
+                       isValidCommunityPost(incoming()) && (
+                         (existing().authorId == request.auth.uid &&
+                          incoming().diff(existing()).affectedKeys().hasOnly(['destinationName', 'region', 'title', 'experienceText', 'recommendationTip', 'rating', 'imageBase64', 'updatedAt'])) ||
+                         (incoming().diff(existing()).affectedKeys().hasOnly(['helpfulCount', 'likedByUids', 'updatedAt']))
+                       );
+      allow delete: if isSignedIn() && isValidId(postId) && existing().authorId == request.auth.uid;
+    }
+  }
+}

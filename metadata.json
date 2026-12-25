@@ -1,0 +1,6 @@
+{
+  "name": "Aventuras X Chile 360°",
+  "description": "Plataforma turística inteligente para planificar rutas por Chile con IA, explorar mapas interactivos, coleccionar sellos en tu pasaporte digital y conectar con viajeros.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

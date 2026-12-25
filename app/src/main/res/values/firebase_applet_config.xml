@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<resources>
+    <string name="firestore_database_id" translatable="false">ai-studio-android-aventura-4ec0b909-b477-4373-b25a-5f4b116653e5</string>
+    <string name="recaptcha_site_key" translatable="false">6Le8_1AuAAAAAKTWKm4qd--Yv7_yOg91KzoXkFEy</string>
+</resources>
