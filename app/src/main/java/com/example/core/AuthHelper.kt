@@ -112,8 +112,15 @@ fun onGoogleSignInClicked(
                 onAuthError("Tipo de credencial inesperado.")
             }
         } catch (e: GetCredentialCancellationException) {
-            Log.w(TAG, "Google Sign-In cancelled or dismissed: ${e.message}", e)
-            onAuthCancelled()
+            val detail = e.message.orEmpty()
+            Log.w(TAG, "Google Sign-In cancelled or dismissed: $detail", e)
+            val looksLikeConfigError = listOf("28444", "developer", "whitelisted", "12500", "sha", "10:")
+                .any { detail.contains(it, ignoreCase = true) }
+            if (looksLikeConfigError) {
+                onAuthError("Error de configuración de Google Sign-In (verifica el SHA-1 del APK en Firebase): $detail")
+            } else {
+                onAuthCancelled()
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
