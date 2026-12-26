@@ -7,6 +7,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-android:
     runs-on: ubuntu-latest
@@ -69,9 +72,34 @@ jobs:
         with:
           name: aventuras-x-chile-360-apk
           path: app/build/outputs/apk/debug/*.apk
+          compression-level: 0
 
       - name: Upload AAB Artifact
         uses: actions/upload-artifact@v4
         with:
           name: aventuras-x-chile-360-aab
           path: app/build/outputs/bundle/debug/*.aab
+          compression-level: 0
+
+      - name: Publish Direct Download Links (GitHub Release)
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK_FILE=$(find app/build/outputs/apk/debug -maxdepth 1 -name "*.apk" | head -n 1)
+          AAB_FILE=$(find app/build/outputs/bundle/debug -maxdepth 1 -name "*.aab" | head -n 1)
+          cp "$APK_FILE" Aventuras-X-Chile-360.apk
+          cp "$AAB_FILE" Aventuras-X-Chile-360.aab
+          TAG="latest-build"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" Aventuras-X-Chile-360.apk Aventuras-X-Chile-360.aab --clobber
+          else
+            gh release create "$TAG" Aventuras-X-Chile-360.apk Aventuras-X-Chile-360.aab \
+              --title "Aventuras X Chile 360° - Descarga directa" \
+              --notes "Descarga directa del APK instalable y AAB sin comprimir en ZIP."
+          fi
+          {
+            echo "## Enlaces de descarga directa"
+            echo "- APK: https://github.com/${{ github.repository }}/releases/download/${TAG}/Aventuras-X-Chile-360.apk"
+            echo "- AAB: https://github.com/${{ github.repository }}/releases/download/${TAG}/Aventuras-X-Chile-360.aab"
+          } >> "$GITHUB_STEP_SUMMARY"
